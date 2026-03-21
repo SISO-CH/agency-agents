@@ -1,0 +1,25 @@
+name: Sync Fork from Upstream
+
+on:
+  schedule:
+    - cron: '0 6 1,15 * *'  # 1. und 15. jedes Monats um 06:00 UTC
+  workflow_dispatch:  # Manuell auslösbar
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Sync upstream
+        run: |
+          git remote add upstream https://github.com/msitarzewski/agency-agents.git
+          git fetch upstream
+          git checkout main
+          git merge upstream/main --no-edit
+          git push origin main
